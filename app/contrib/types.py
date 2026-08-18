@@ -142,11 +142,13 @@ class DockerBuildCache(BaseModel):
     shared: bool = Field(alias='Shared', default=False)
     size: int = Field(alias='Size', default=0)
     created_at: datetime = Field(alias='CreatedAt')
-    last_used: datetime = Field(alias='LastUsedAt')
+    last_used: datetime | None = Field(alias='LastUsedAt', default=None)
     usage_count: int = Field(alias='UsageCount', default=0)
 
     @property
     def last_used_delta(self) -> str:
+        if self.last_used is None:
+            return 'never'
         return naturaltime(self.last_used)
 
     @property

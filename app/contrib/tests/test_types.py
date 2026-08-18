@@ -226,6 +226,25 @@ def test_docker_build_cache():
     assert x.short_desc == x.description[:180] + '...'
 
 
+def test_docker_build_cache_never_used():
+    # Docker reports "LastUsedAt": null for cache records that have never been
+    # reused (UsageCount 0), so the field has to be optional.
+    x = DockerBuildCache.model_validate({
+        'ID': 'abcdef123456',
+        'Type': 'layer',
+        'Description': 'never used layer',
+        'InUse': True,
+        'Shared': False,
+        'Size': 1024,
+        'CreatedAt': '2023-01-01T12:00:00Z',
+        'LastUsedAt': None,
+        'UsageCount': 0,
+    })
+
+    assert x.last_used is None
+    assert x.last_used_delta == 'never'
+
+
 def test_docker_build_cache_list():
     caches = [
         {

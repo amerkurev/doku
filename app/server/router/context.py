@@ -122,7 +122,8 @@ def build_cache() -> dict:
 
     if items:
         for item in items:
-            item.last_used = item.last_used.replace(microsecond=0)
+            if item.last_used is not None:
+                item.last_used = item.last_used.replace(microsecond=0)
 
     context = {
         'name': 'build cache',
